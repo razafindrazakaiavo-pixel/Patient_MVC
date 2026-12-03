@@ -14,7 +14,6 @@ import java.util.Base64;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Sert le QR code uniquement au médecin ou au patient concerné. */
 @Controller
 public class QrCodeController {
     private final PatientService patients = new PatientService();
