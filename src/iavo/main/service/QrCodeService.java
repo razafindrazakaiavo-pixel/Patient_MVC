@@ -10,7 +10,6 @@ import iavo.main.model.PatientId;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -27,12 +26,7 @@ public class QrCodeService {
     private final Path directory;
 
     public QrCodeService() {
-<<<<<<< Updated upstream
         String defaultDirectory = "C:/medical-data/qrcodes";
-=======
-        String defaultDirectory = System.getProperty("user.home") + File.separator
-                + "medical-data" + File.separator + "qrcodes";
->>>>>>> Stashed changes
         directory = Paths.get(System.getProperty("medical.qr.dir", defaultDirectory));
     }
 
