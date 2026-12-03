@@ -84,7 +84,7 @@ Identifiant médecin : `demo.medecin`. Identifiants patients : `demo.aina`, `dem
 
 Chaque QR code contient une URL vers `/api/patient?id=<identifiant>`. Cette API renvoie uniquement l'identifiant, le nom et le prénom du patient au format JSON. Le JSON est accessible sans connexion aux appareils du même sous-réseau local. Toute personne sur ce réseau possédant l'URL ou le QR code peut lire ces informations ; cette limitation suppose un accès direct, sans proxy masquant l'adresse du client. Le médecin peut le voir depuis la liste ou le dossier du patient ; le patient connecté peut voir le sien sur son profil. L'accès aux images est réservé au médecin et au patient concerné.
 
-Les fichiers PNG sont créés lorsqu'ils sont demandés, dans `%USERPROFILE%\medical-data\qrcodes`, hors du site web. Pour générer à l'avance les QR codes manquants de tous les patients, après compilation et démarrage de MariaDB :
+Les fichiers PNG sont créés lorsqu'ils sont demandés, dans `C:\medical-data\qrcodes`, hors du site web. Pour générer à l'avance les QR codes manquants de tous les patients, après compilation et démarrage de MariaDB :
 
 ```powershell
 .\generer-qrcodes.bat
@@ -109,3 +109,6 @@ Avant de démarrer Tomcat, démarrer MySQL dans le panneau XAMPP : MariaDB doit 
 
 
 Le sprint 2 ajoute `getClientAddress()` à `MyRequest` pour limiter l’API au réseau local. `build.ps1` intègre cette adaptation au framework dans le WAR.
+
+
+Le dossier `serveur-fichier` contient le script PHP `qrcode.php` de Medical-MVC. Il lit les images depuis `C:/medical-data/qrcodes/` ; si `medical.qr.dir` est modifié, adapter aussi ce chemin dans le script PHP. Ce script ne contrôle pas la connexion : limiter son accès aux personnes autorisées.

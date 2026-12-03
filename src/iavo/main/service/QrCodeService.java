@@ -27,8 +27,7 @@ public class QrCodeService {
     private final Path directory;
 
     public QrCodeService() {
-        String defaultDirectory = System.getProperty("user.home") + File.separator
-                + "medical-data" + File.separator + "qrcodes";
+        String defaultDirectory = "C:/medical-data/qrcodes";
         directory = Paths.get(System.getProperty("medical.qr.dir", defaultDirectory));
     }
 
