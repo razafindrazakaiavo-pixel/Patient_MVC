@@ -8,6 +8,10 @@
     <% if (patient == null) { %>
         <p>Dossier introuvable.</p>
     <% } else { %>
+        <div class="patient-qr">
+            <img data-qr-url="<%= base %>/patient/qrcode?id=<%= h(patient.id) %>" alt="Mon QR code patient">
+            <p>Scannez ce QR code pour consulter les informations du patient au format JSON depuis le réseau local.</p>
+        </div>
         <dl>
             <dt>Identifiant unique</dt>
             <dd><%= h(patient.id) %></dd>

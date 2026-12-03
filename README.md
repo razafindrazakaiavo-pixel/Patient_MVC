@@ -80,7 +80,32 @@ Get-Content -Raw -Encoding UTF8 .\sql\donnees-demo.sql | & 'C:\xampp\mysql\bin\m
 Identifiant médecin : `demo.medecin`. Identifiants patients : `demo.aina`, `demo.mamy`, `demo.voahangy`. Le mot de passe commun est `DemoMedical123!`. Ces comptes connus et ces données fictives servent uniquement aux essais locaux.
 
 
+## QR codes des patients
+
+Chaque QR code contient une URL vers `/api/patient?id=<identifiant>`. Cette API renvoie uniquement l'identifiant, le nom et le prénom du patient au format JSON. Le JSON est accessible sans connexion aux appareils du même sous-réseau local. Toute personne sur ce réseau possédant l'URL ou le QR code peut lire ces informations ; cette limitation suppose un accès direct, sans proxy masquant l'adresse du client. Le médecin peut le voir depuis la liste ou le dossier du patient ; le patient connecté peut voir le sien sur son profil. L'accès aux images est réservé au médecin et au patient concerné.
+
+Les fichiers PNG sont créés lorsqu'ils sont demandés, dans `%USERPROFILE%\medical-data\qrcodes`, hors du site web. Pour générer à l'avance les QR codes manquants de tous les patients, après compilation et démarrage de MariaDB :
+
+```powershell
+.\generer-qrcodes.bat
+```
+
+Les identifiants de connexion MariaDB sont les mêmes que pour l'application. Pour choisir un autre répertoire, ajouter `-Dmedical.qr.dir=CHEMIN` à la commande Java et à la configuration de Tomcat. Une image conservée après la suppression d'un patient n'est plus accessible par l'application.
+
+L'adresse réseau locale du PC est détectée automatiquement pour les QR codes, avec le port 8081 et le contexte Medical. Le téléphone doit pouvoir joindre cet ordinateur sur le même réseau. Pour imposer une autre adresse ou utiliser un domaine, définir `MEDICAL_PUBLIC_BASE_URL` avant de démarrer Tomcat **et** avant d'exécuter le programme autonome :
+
+```powershell
+$env:MEDICAL_PUBLIC_BASE_URL = 'http://ADRESSE_DU_PC:8081/Medical'
+.\generer-qrcodes.bat
+.\start-tomcat.bat
+```
+
+Redémarrer Tomcat si nécessaire. Pour une utilisation réelle, utiliser HTTPS et limiter l'accès au réseau ; les anciens QR codes imprimés continuent de contenir leur ancienne URL. Les fichiers sont versionnés selon l'URL afin qu'un changement d'adresse crée une nouvelle image sans modifier les anciennes.
+
+
 Avant de démarrer Tomcat, démarrer MySQL dans le panneau XAMPP : MariaDB doit être actif pour la connexion et les dossiers patients.
 
 
 
+
+Le sprint 2 ajoute `getClientAddress()` à `MyRequest` pour limiter l’API au réseau local. `build.ps1` intègre cette adaptation au framework dans le WAR.

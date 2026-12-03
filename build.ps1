@@ -9,7 +9,7 @@ if (!(Test-Path $javac)) {
 }
 
 # Ces deux dossiers ne contiennent que les fichiers générés pour le WAR.
-foreach ($directory in @('build/classes', 'build/app')) {
+foreach ($directory in @('build/classes', 'build/app', 'build/framework')) {
     if (Test-Path -LiteralPath $directory) {
         $resolved = (Resolve-Path -LiteralPath $directory).Path
         $expected = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot $directory))
@@ -21,18 +21,26 @@ foreach ($directory in @('build/classes', 'build/app')) {
 }
 New-Item -ItemType Directory -Force build/classes, build/app/WEB-INF/classes, build/app/WEB-INF/lib | Out-Null
 
+New-Item -ItemType Directory -Force build/framework | Out-Null
+& $javac -encoding UTF-8 -cp 'lib/*' -d build/framework lib/src/MyRequest.java
+if ($LASTEXITCODE -ne 0) { throw 'Compilation du framework echouee' }
+Copy-Item lib/Framework.jar build/Framework.jar -Force
+& $jar uf build/Framework.jar -C build/framework src/MyRequest.class
+if ($LASTEXITCODE -ne 0) { throw 'Mise a jour du framework echouee' }
+
 $sources = @(Get-ChildItem src -Filter *.java -Recurse | ForEach-Object { $_.FullName })
-& $javac -encoding UTF-8 -cp 'lib/*' -d build/classes $sources
+& $javac -encoding UTF-8 -cp 'build/Framework.jar;lib/*' -d build/classes $sources
 if ($LASTEXITCODE -ne 0) {
     throw 'Compilation echouee'
 }
 
 Copy-Item web/* build/app/ -Recurse -Force
 Copy-Item build/classes/* build/app/WEB-INF/classes/ -Recurse -Force
-Copy-Item lib/Framework.jar build/app/WEB-INF/lib/ -Force
+Copy-Item build/Framework.jar build/app/WEB-INF/lib/ -Force
 $mysqlDriver = Get-ChildItem lib -Filter 'mysql-connector-j*.jar' | Select-Object -First 1
 if ($null -eq $mysqlDriver) { throw 'Pilote MySQL introuvable dans lib.' }
 Copy-Item $mysqlDriver.FullName build/app/WEB-INF/lib/ -Force
+Copy-Item lib/zxing-core-3.5.3.jar build/app/WEB-INF/lib/ -Force
 & $jar cf Medical.war -C build/app .
 if ($LASTEXITCODE -ne 0) {
     throw 'Creation du WAR echouee'
