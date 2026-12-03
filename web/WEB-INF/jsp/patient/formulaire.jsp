@@ -22,6 +22,10 @@
         <input type="hidden" name="id" value="<%= h(patient.id) %>">
         <% if (edit) { %>
             <p>Identifiant unique : <strong><%= h(patient.id) %></strong></p>
+            <div class="patient-qr">
+                <img data-qr-url="<%= base %>/patient/qrcode?id=<%= h(patient.id) %>" alt="QR code du patient">
+                <p>Scannez ce QR code pour consulter les informations du patient au format JSON depuis le réseau local.</p>
+            </div>
         <% } %>
         <div class="grid">
             <label>Nom *

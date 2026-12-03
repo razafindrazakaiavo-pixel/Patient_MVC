@@ -1,3 +1,5 @@
 </main>
 </body>
 </html>
+
+<script>document.querySelectorAll('img[data-qr-url]').forEach(async img => { try { const r = await fetch(img.dataset.qrUrl, {cache: 'no-store'}); if (!r.ok) throw new Error(); const data = await r.json(); img.src = 'data:image/png;base64,' + data.image; } catch (_) { img.alt = 'QR code indisponible'; } });</script>
